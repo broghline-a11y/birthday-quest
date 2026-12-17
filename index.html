@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#17152b" />
+  <title>A little birthday adventure</title>
+  <style>
+    :root { --night:#17152b; --panel:#24213d; --pink:#ff91b7; --gold:#ffd988; --cream:#fff7ed; --muted:#c9c2dc; --mint:#a4f0d2; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--cream); background:radial-gradient(ellipse at 15% 15%,#49305f 0,transparent 38%),radial-gradient(ellipse at 85% 85%,#343b6c 0,transparent 35%),var(--night); font-family:system-ui,-apple-system,Segoe UI,sans-serif; overflow-x:hidden; }
+    button { font:inherit; }
+    .stars,.stars::before,.stars::after { position:fixed; inset:0; pointer-events:none; content:""; background-image:radial-gradient(2px 2px at 20% 30%,#fff8 50%,transparent 60%),radial-gradient(1px 1px at 70% 20%,#fff9 50%,transparent 60%),radial-gradient(2px 2px at 85% 60%,#fff7 50%,transparent 60%),radial-gradient(1px 1px at 45% 80%,#fff9 50%,transparent 60%); background-size:300px 280px; animation:drift 24s linear infinite; opacity:.65; }
+    .stars::before { transform:translate(80px,60px); opacity:.45; } .stars::after { transform:translate(-80px,110px); opacity:.3; }
+    @keyframes drift { to { background-position:300px 280px; } }
+    .wrap { width:min(900px,100%); margin:auto; padding:24px; position:relative; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0 24px; color:var(--muted); font-size:.88rem; }
+    .brand { color:var(--gold); font-weight:800; letter-spacing:.08em; } .progress { display:flex; gap:6px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#ffffff35; transition:.3s; } .dot.active { background:var(--pink); box-shadow:0 0 12px var(--pink); }
+    main { min-height:78vh; display:grid; place-items:center; }
+    .screen { display:none; width:100%; animation:appear .45s ease both; } .screen.active { display:block; }
+    @keyframes appear { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .hero { text-align:center; padding:40px 10px 60px; }
+    .lock-card {
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .lock-icon {
+      font-size: 4.5rem;
+      margin-bottom: 8px;
+    }
+    .lock-form {
+      display: grid;
+      gap: 12px;
+      max-width: 330px;
+      margin: 24px auto 0;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 15px 17px;
+      border-radius: 13px;
+      border: 1px solid #ffffff25;
+      background: #17152b;
+      color: var(--cream);
+      font: inherit;
+      text-align: center;
+    }
+    .lock-input:focus {
+      outline: 2px solid var(--pink);
+    }
+    .lock-error {
+      min-height: 24px;
+      margin: 8px 0 0;
+      color: #ff8d8d;
+    }
+    .welcome-celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: center;
+      pointer-events: none;
+      background: #17152bd9;
+    }
+    .welcome-celebration.show {
+      display: grid;
+    }
+    .welcome-note {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      padding: 22px 34px;
+      border: 1px solid #ffffff35;
+      border-radius: 18px;
+      background: #292542ee;
+      box-shadow: 0 18px 60px #08071788;
+      color: var(--pink);
+      font-family: Georgia, serif;
+      font-size: clamp(2.2rem, 8vw, 4.5rem);
+      text-align: center;
+      animation: appear .5s ease both;
+    }
+    .balloon {
+      position: fixed;
+      z-index: 31;
+      bottom: -140px;
+      width: 62px;
+      height: 78px;
+      border-radius: 50% 50% 46% 46%;
+      box-shadow: inset -8px -10px 18px #0002;
+      animation: balloon-rise var(--float-duration, 3.8s) ease-in forwards;
+      pointer-events: none;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 76px;
+      width: 2px;
+      height: 72px;
+      background: #ffffff99;
+      transform-origin: top;
+    }
+    @keyframes balloon-rise {
+      0% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-55vh) translateX(18px) rotate(5deg); }
+      100% { transform: translateY(-125vh) translateX(-12px) rotate(-3deg); opacity: .85; }
+    }
+    .eyebrow { color:var(--mint); text-transform:uppercase; letter-spacing:.2em; font-size:.75rem; font-weight:800; }
+    h1,h2,p { margin-top:0; } h1 { font-family:Georgia,serif; font-size:clamp(3.2rem,10vw,6.7rem); line-height:.93; margin:20px 0; letter-spacing:-.05em; } h1 span { color:var(--pink); }
+    h2 { font-family:Georgia,serif; font-size:clamp(2rem,6vw,3.4rem); margin-bottom:14px; }
+    .lead { max-width:600px; margin:0 auto 26px; color:var(--muted); line-height:1.75; font-size:1.1rem; }
+    .card { background:linear-gradient(145deg,#292542ee,#211e39ee); border:1px solid #ffffff18; border-radius:26px; padding:clamp(24px,5vw,46px); box-shadow:0 25px 80px #08071766; }
+    .center { text-align:center; } .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-top:26px; }
+    .choice,.primary,.secondary { border:1px solid #ffffff20; border-radius:16px; padding:17px; color:var(--cream); background:#ffffff0b; cursor:pointer; transition:transform .2s,border-color .2s,background .2s; }
+    .choice { text-align:left; min-height:110px; } .choice strong { display:block; margin-bottom:7px; font-size:1rem; } .choice span { color:var(--muted); font-size:.9rem; line-height:1.4; }
+    .choice:hover,.secondary:hover { transform:translateY(-3px); border-color:var(--pink); background:#ff91b716; }
+    .primary { background:var(--pink); color:#26162a; border:0; font-weight:800; padding:15px 22px; box-shadow:0 8px 24px #ff91b733; } .primary:hover { transform:translateY(-2px); filter:brightness(1.06); } .secondary { padding:12px 17px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:24px; }
+    .question { color:var(--gold); font-size:1.15rem; margin-bottom:16px; }
+    .answer { width:100%; text-align:left; padding:15px 17px; margin:7px 0; border-radius:13px; border:1px solid #ffffff20; background:#ffffff08; color:var(--cream); cursor:pointer; }
+    .answer:hover { border-color:var(--mint); background:#a4f0d211; } .answer.correct { border-color:var(--mint); background:#a4f0d21c; } .answer.wrong { border-color:#ff8d8d; background:#ff8d8d18; }
+    .feedback { min-height:28px; color:var(--mint); margin-top:12px; }
+    .memory { margin:20px 0; padding:22px; background:#ffffff0b; border-left:3px solid var(--gold); border-radius:0 16px 16px 0; color:var(--muted); line-height:1.8; }
+    textarea { display:block; width:100%; min-height:110px; margin-top:14px; padding:15px; resize:vertical; border-radius:14px; border:1px solid #ffffff25; background:#17152b; color:var(--cream); font:inherit; } textarea:focus { outline:2px solid var(--pink); }
+    .big-heart { font-size:5rem; display:inline-block; animation:heartbeat 1.6s ease-in-out infinite; } @keyframes heartbeat { 50% { transform:scale(1.14); } }
+    .wish { display:none; margin-top:24px; padding:24px; border-radius:18px; background:linear-gradient(135deg,#ff91b71c,#ffd98814); line-height:1.8; animation:appear .5s ease both; } .wish.show { display:block; }
+    .tiny { color:var(--muted); font-size:.88rem; } .footer { text-align:center; padding:20px; color:#c9c2dc88; font-size:.8rem; }
+    @media (max-width:560px) { .wrap { padding:16px; } header { font-size:.75rem; } .card { border-radius:20px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="welcome-celebration" id="welcomeCelebration" aria-live="polite">
+    <p class="welcome-note">Welcome, Rihanna! 💖</p>
+  </div>
+
+  <div class="wrap">
+    <header><div class="brand">✦ THE BIRTHDAY QUEST</div><div class="progress" aria-label="Progress"><i class="dot active"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></header>
+    <main>
+      <section class="screen active" id="lock">
+        <div class="card lock-card">
+          <div class="lock-icon">🔐</div>
+          <div class="eyebrow">Private birthday message</div>
+          <h2>This quest is locked.</h2>
+          <p class="lead">Enter the password to unlock your birthday adventure.</p>
+          <form class="lock-form" id="lockForm" onsubmit="unlock(event)">
+            <input class="lock-input" id="passwordInput" type="password" autocomplete="off" aria-label="Password" placeholder="Enter password" />
+            <button class="primary" type="submit">Unlock ❤️</button>
+          </form>
+          <p class="lock-error" id="lockError" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="screen" id="welcome"><div class="hero"><div class="eyebrow">A tiny adventure made just for you</div><h1>Happy<br /><span>Birthday,</span><br />Rihanna💖😍!</h1><p class="lead">There are a few things I wanted to tell you, but a regular message felt too ordinary. So… want to take a little birthday quest with me?</p><button class="primary" onclick="go('map')">Begin the adventure ✨</button><p class="tiny" style="margin-top:16px">A very important quest. Snacks are imaginary, affection is real.</p></div></section>
+      <section class="screen" id="map"><div class="card"><div class="eyebrow">Choose your next stop</div><h2>The little things matter.</h2><p class="lead" style="margin-left:0">Pick whichever door you like. You can explore them in any order.</p><div class="choices"><button class="choice" onclick="go('quiz')"><strong>🎲 The Friendship Files</strong><span>A tiny quiz about our very serious history.</span></button><button class="choice" onclick="go('memory')"><strong>🌙 A Favorite Moment</strong><span>One memory I’m keeping close.</span></button><button class="choice" onclick="go('letter')"><strong>💌 A Note For You</strong><span>The heartfelt bit. You’ve been warned.</span></button></div><div class="row"><button class="secondary" onclick="go('welcome')">Back to the beginning</button></div></div></section>
+      <section class="screen" id="quiz"><div class="card"><div class="eyebrow">Stop one · The Friendship Files</div><h2>Let’s test your expertise.</h2><p class="question">What’s the best part of having you in my life?</p><button class="answer" onclick="answer(this, false)">Your impeccable ability to reply instantly</button><button class="answer" onclick="answer(this, false)">Your willingness to share all your snacks</button><button class="answer" onclick="answer(this, true)">The way you make life feel lighter just by being you</button><div class="feedback" id="quizFeedback" aria-live="polite"></div><div class="row"><button class="secondary" onclick="go('map')">Choose another stop</button></div></div></section>
+      <section class="screen" id="memory"><div class="card"><div class="eyebrow">Stop two · A favorite moment</div><h2>A little memory I’m keeping.</h2><div class="memory">I always smile thinking about our random catch-ups and all the laughs we’ve shared over the smallest things. Those little moments remind me how lucky I am to know you.</div><p class="tiny">Your turn: what’s a moment with us that makes you smile?</p><textarea id="memoryInput" placeholder="Type your memory here… (it stays right here in this browser)"></textarea><div class="row"><button class="primary" onclick="saveMemory()">Keep this memory ✨</button><button class="secondary" onclick="go('map')">Choose another stop</button></div><p class="feedback" id="memoryFeedback" aria-live="polite"></p></div></section>
+      <section class="screen" id="letter"><div class="card center"><div class="eyebrow">Final stop · A note for you</div><div class="big-heart">❤️</div><h2>One thing I hope you know.</h2><p class="lead">You are one of my favorite people: my friend, my safe place for ridiculous conversations, and someone I’m always glad to have in my corner.</p><p class="lead">I hope this next trip around the sun brings you gentle days, loud laughter, new things to look forward to, and the same care you give so freely to everyone around you.</p><button class="primary" onclick="revealWish()">Open your birthday wish 🎂</button><div class="wish" id="wish"><strong>My wish for you:</strong><br />May this year surprise you in all the best ways. And wherever it takes you, I hope you remember you’ll always have a friend cheering for you — probably with a slightly embarrassing amount of enthusiasm.<br /><br />Happy birthday, Rihanna💖😍. I’m really glad you’re here. ❤️<br /><br /><em>With love and friendship,<br />Broghline</em></div><div class="row"><button class="secondary" onclick="go('map')">Explore the quest again</button></div></div></section>
+    </main>
+    <div class="footer">Made with care, a little sparkle, and absolutely no boring birthday cards.</div>
+  </div>
+  <script>
+    const screens=["lock","welcome","map","quiz","memory","letter"];
+    const progressFor={welcome:0,map:0,quiz:1,memory:2,letter:3};
+    function unlock(event) {
+      event.preventDefault();
+      const password=document.getElementById("passwordInput").value;
+      const error=document.getElementById("lockError");
+      if (password === "Rihanna") {
+        error.textContent="";
+        celebrateWelcome();
+      } else {
+        error.textContent="Not quite — try the password again.";
+        document.getElementById("passwordInput").select();
+      }
+    }
+    function celebrateWelcome() {
+      const celebration=document.getElementById("welcomeCelebration");
+      celebration.classList.add("show");
+      const colors=["#ff91b7","#ff5f8f","#ffd988","#a4f0d2","#c7a8ff"];
+      for (let i=0;i<18;i++) {
+        const balloon=document.createElement("i");
+        balloon.className="balloon";
+        balloon.style.left=`${5+Math.random()*90}%`;
+        balloon.style.background=colors[i%colors.length];
+        balloon.style.setProperty("--float-duration",`${3+Math.random()*1.8}s`);
+        balloon.style.animationDelay=`${Math.random()*.45}s`;
+        document.body.appendChild(balloon);
+        setTimeout(()=>balloon.remove(),6000);
+      }
+      setTimeout(()=>{
+        celebration.classList.remove("show");
+        go("welcome");
+      },2800);
+    }
+    function go(id){document.querySelectorAll(".screen").forEach(screen=>{screen.classList.toggle("active",screen.id===id);});const step=progressFor[id]??0;document.querySelectorAll(".dot").forEach((dot,index)=>{dot.classList.toggle("active",index<=step);});window.scrollTo({top:0,behavior:"smooth"});}
+    function answer(button,correct){document.querySelectorAll(".answer").forEach(item=>{item.disabled=true;});button.classList.add(correct?"correct":"wrong");document.getElementById("quizFeedback").textContent=correct?"Correct. You have excellent taste in friends. ❤️":"Good guess — but the real answer is the one that makes life brighter. Try the green one!";if(!correct){document.querySelectorAll(".answer").forEach(item=>item.disabled=false);}}
+    function saveMemory(){const value=document.getElementById("memoryInput").value.trim();const feedback=document.getElementById("memoryFeedback");if(!value){feedback.textContent="Add a memory first — even a tiny one counts.";return;}try{localStorage.setItem("birthdayMemory",value);}catch{}feedback.textContent="Saved in this browser. A new little memory for the collection. ✨";}
+    function revealWish(){document.getElementById("wish").classList.add("show");confetti();}
+    function confetti(){const colors=["#ff91b7","#ffd988","#a4f0d2","#fff7ed"];for(let i=0;i<90;i++){const piece=document.createElement("i");piece.style.cssText=`position:fixed;z-index:10;top:-12px;left:${Math.random()*100}vw;width:${5+Math.random()*7}px;height:${8+Math.random()*10}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:2px;pointer-events:none;animation:fall ${2+Math.random()*2.5}s linear forwards;`;document.body.appendChild(piece);setTimeout(()=>piece.remove(),5000);}}
+    const style=document.createElement("style");style.textContent="@keyframes fall { to { transform:translateY(110vh) rotate(760deg); opacity:.2; } }";document.head.appendChild(style);
+    try{const saved=localStorage.getItem("birthdayMemory");if(saved)document.getElementById("memoryInput").value=saved;}catch{}
+  </script>
+</body>
+</html>
